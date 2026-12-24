@@ -1,0 +1,29 @@
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  body:has(.hero):after{content:"";position:fixed;z-index:20;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#123f91,#7fb7ff);transform:scaleX(var(--scroll-progress,0));transform-origin:left;pointer-events:none}
+  .hero .portrait{translate:0 var(--hero-shift,0px);transition:translate .15s linear}
+  .cover .photo img{transform:scale(1.035) translateY(var(--cover-shift,0px));transition:transform .2s linear}
+  .reveal{transform:translateY(42px);transition-duration:.85s}
+  .reveal.arrive{transform:translateY(0)}
+  .hero small.reveal,.hero h1.reveal,.hero p.reveal,.hero .actions.reveal{transition-delay:.04s}
+  .hero h1.reveal{transition-delay:.12s}.hero p.reveal{transition-delay:.23s}.hero .actions.reveal{transition-delay:.34s}
+  .dest .tile.reveal{transform:translateY(38px) scale(.975)}
+  .dest .tile.reveal.arrive{transform:translateY(0) scale(1)}
+  .dest .tile:nth-child(2){transition-delay:.08s}.dest .tile:nth-child(3){transition-delay:.16s}
+  .cover h1.reveal,.cover b.reveal,.cover p.reveal{transition-delay:.12s}
+  .cover b.reveal{transition-delay:.22s}.cover p.reveal{transition-delay:.32s}
+  .site .collage{transition:filter .45s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .site:hover .collage{transform:scale(1.035);filter:saturate(1.13)}
+  .orque .phone{animation:bio-phone 6s ease-in-out infinite;transform-origin:bottom center}
+  @keyframes bio-phone{0%,100%{transform:rotate(9deg) translateY(0)}50%{transform:rotate(7deg) translateY(-9px)}}
+  .builders:after{animation:bio-lines 9s ease-in-out infinite}
+  @keyframes bio-lines{0%,100%{transform:rotate(-33deg) translateY(0)}50%{transform:rotate(-27deg) translateY(-12px)}}
+  .scene.chat span:first-child{animation:chat-one 5s ease-in-out infinite}
+  .scene.chat span:last-child{animation:chat-two 5s ease-in-out infinite}
+  @keyframes chat-one{0%,100%{transform:translateX(-11%) rotate(-3deg)}45%{transform:translateX(-8%) translateY(-5px) rotate(-2deg)}}
+  @keyframes chat-two{0%,100%{transform:translateX(21%) rotate(2deg)}55%{transform:translateX(17%) translateY(-5px) rotate(1deg)}}
+  .rail button video{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+  .rail button:hover video{transform:scale(1.055)}
+  .btn svg:last-child,.go svg,.link svg{transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+  .btn:hover svg:last-child,.go:hover svg,.tile:hover .link svg{transform:translate(3px,-3px)}
+}
