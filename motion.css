@@ -38,3 +38,27 @@
   .btn:active,.site:active .go,.dest .actions .btn:active{transform:translateY(0) scale(.985)}
 }
 @media(max-width:760px){.hero .portrait,.cover .photo img{translate:0!important;transform:none!important}.rail video{display:block}.dest .tile{backface-visibility:hidden}}
+
+@media (prefers-reduced-motion:no-preference){
+  /* Cenas curtas, com pausa entre os ciclos. */
+  .site .fan img{animation:bio-layer 9s cubic-bezier(.22,1,.36,1) infinite}
+  .site .fan img:nth-child(2){animation-delay:-3s}.site .fan img:nth-child(3){animation-delay:-6s}
+  @keyframes bio-layer{0%,12%,70%,100%{translate:0 0}28%,48%{translate:0 -9px}}
+  .site:hover .fan img:nth-child(1){translate:-9px -10px}.site:hover .fan img:nth-child(2){translate:9px -13px}.site:hover .fan img:nth-child(3){translate:13px 4px}
+  .site:hover .fan img{animation-play-state:paused;transition:translate .75s cubic-bezier(.22,1,.36,1)}
+  .orque .phone span:not(.notch),.orque .phone strong{animation:phone-message 8s ease-in-out infinite}
+  .orque .phone span:nth-of-type(2){animation-delay:0s}.orque .phone span:nth-of-type(3){animation-delay:1.15s}.orque .phone span:nth-of-type(4){animation-delay:2.3s}.orque .phone strong{animation-delay:3.45s}
+  @keyframes phone-message{0%,8%{opacity:.45;translate:0 6px}16%,75%{opacity:1;translate:0 0}88%,100%{opacity:.45;translate:0 6px}}
+  .services .chat span{animation-duration:8s}
+  .services .chat span:first-child{animation-name:chat-question}.services .chat span:last-child{animation-name:chat-answer}
+  @keyframes chat-question{0%,8%,100%{opacity:.65;translate:0 6px}16%,80%{opacity:1;translate:0 0}}
+  @keyframes chat-answer{0%,23%,100%{opacity:.55;translate:0 7px}35%,82%{opacity:1;translate:0 0}}
+  .reels .fan img{animation:reel-focus 9s ease-in-out infinite}
+  .reels .fan img:nth-child(2){animation-delay:-3s}.reels .fan img:nth-child(3){animation-delay:-6s}
+  @keyframes reel-focus{0%,15%,70%,100%{filter:brightness(.88);translate:0 0}30%,47%{filter:brightness(1.15);translate:0 -7px}}
+  .dest .tile:not(.in-view) .phone span,.dest .tile:not(.in-view) .phone strong,.services article:not(.in-view) .reels .fan img{animation-play-state:paused}
+  .btn,.site .go{position:relative;overflow:hidden;isolation:isolate}
+  .btn:after,.site .go:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,#ffffff3b 50%,transparent 70%);transform:translateX(-120%);transition:transform .85s cubic-bezier(.22,1,.36,1)}
+  .btn:hover:after,.btn:focus-visible:after,.site:hover .go:after,.site:focus-visible .go:after{transform:translateX(120%)}
+}
+@media(prefers-reduced-motion:reduce){.site .fan img,.orque .phone span,.orque .phone strong,.services .chat span,.reels .fan img{animation:none!important}}
