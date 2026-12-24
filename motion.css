@@ -1,4 +1,4 @@
-@media (prefers-reduced-motion:no-preference){
+@media all{
   html{scroll-behavior:smooth}
   body:has(.hero):after{content:"";position:fixed;z-index:20;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#123f91,#7fb7ff);transform:scaleX(var(--scroll-progress,0));transform-origin:left;pointer-events:none}
   .hero .portrait{translate:0 var(--hero-shift,0px);transition:translate .15s linear}
@@ -39,7 +39,7 @@
 }
 @media(max-width:760px){.hero .portrait,.cover .photo img{translate:0!important;transform:none!important}.rail video{display:block}.dest .tile{backface-visibility:hidden}}
 
-@media (prefers-reduced-motion:no-preference){
+@media all{
   /* Cenas curtas, com pausa entre os ciclos. */
   .site .fan img{animation:bio-layer 9s cubic-bezier(.22,1,.36,1) infinite}
   .site .fan img:nth-child(2){animation-delay:-3s}.site .fan img:nth-child(3){animation-delay:-6s}
@@ -61,9 +61,9 @@
   .btn:after,.site .go:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,#ffffff3b 50%,transparent 70%);transform:translateX(-120%);transition:transform .85s cubic-bezier(.22,1,.36,1)}
   .btn:hover:after,.btn:focus-visible:after,.site:hover .go:after,.site:focus-visible .go:after{transform:translateX(120%)}
 }
-@media(prefers-reduced-motion:reduce){.site .fan img,.orque .phone span,.orque .phone strong,.services .chat span,.reels .fan img{animation:none!important}}
 
-@media(prefers-reduced-motion:no-preference){
+
+@media all{
   .dest .tile,.services article{transition:transform .8s cubic-bezier(.22,1,.36,1),box-shadow .8s cubic-bezier(.22,1,.36,1),opacity 1s ease}
   .dest .tile.arrive:hover,.services article.arrive:hover{transform:translateY(-7px) scale(1.008);box-shadow:0 24px 54px #092c5b24,0 0 0 1px #80b9ff43}
   .dest .tile:active,.services article:active{transform:translateY(-2px) scale(.995)}
@@ -83,3 +83,4 @@
     @keyframes play-pulse{0%,100%{scale:1;box-shadow:0 8px 24px #0004}45%{scale:1.09;box-shadow:0 12px 32px #0007}}
   }
 }
+

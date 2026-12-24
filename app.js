@@ -139,7 +139,7 @@ function animateSections(){
  reveals?.disconnect()
  videoObserver?.disconnect()
  cardObserver?.disconnect()
- if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ if(!('IntersectionObserver' in window))return
  reveals=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('arrive');reveals.unobserve(target)}}),{threshold:.12,rootMargin:'0px 0px -35px 0px'})
  all('.hero small,.hero h1,.hero p,.hero .actions,.portrait,.tint .wrap>small,.tint h2,.services article,#motion>small,#motion h2,#motion>p,.phases article,.process .wrap>small,.process h2,.company,.print,.rail,.story .wrap>div:nth-child(2),.faq details,.siteFoot>div,.cover h1,.cover b,.cover p,.dest .tile,.dest .actions').forEach(el=>{el.classList.add('reveal');reveals.observe(el)})
  cardObserver=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>target.classList.toggle('in-view',isIntersecting)),{threshold:.02})
@@ -166,4 +166,5 @@ window.addEventListener('scroll',()=>{headerState();motionScroll()},{passive:tru
 window.addEventListener('resize',()=>{headerState();steps()})
 draw()
 motionScroll()
+
 

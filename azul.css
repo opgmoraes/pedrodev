@@ -9,7 +9,7 @@ html{scroll-padding-top:100px}
 @media(max-width:960px){.glass nav{display:none}.menu{display:grid;place-items:center;width:40px;height:40px}.glass .btn{margin-left:auto}.glass.open nav{display:grid;position:absolute;top:calc(100% + 8px);right:0;width:218px;border-radius:20px;padding:12px;background:#f8fbfffc;box-shadow:0 12px 40px #11214322}.hero{grid-template-columns:1fr;gap:48px;padding:130px 0 66px}.hero h1{font-size:6.8vw}.dest{padding:30px 18px}.phone{font-size:10px}}
 @media(max-width:760px){.bio{display:block}.identity{position:relative;height:clamp(435px,61svh,620px)}.cover{height:auto}.dest{gap:16px;padding-top:20px}.tile p{font-size:14px}.cover h1{font-size:43px}.dest .actions{margin-bottom:22px}.hero .btn{font-size:13px;padding:14px 16px}.hero h1{font-size:8.1vw}.glass{padding:7px 6px 7px 17px;gap:4px;top:11px}.glass .name{font-size:16px}.glass .btn{font-size:12px;padding:10px 12px}.hero .actions .btn svg{display:block;width:16px}.hero{padding-top:115px}.portrait{width:76%}.collage{height:181px}.site h2{font-size:36px}.window em{font-size:22px}.window b{margin:7px 0}.phone{font-size:9px}.learn .book{scale:.86;transform-origin:top left}.learn .book1{left:68%}.link{font-size:13px}.product{padding-top:100px}}
 @media(max-width:380px){.hero .btn{font-size:12px;padding:12px}.glass .btn svg{display:none}.tile h2{font-size:27px}.tile p{font-size:13px}.phone{left:62%}.link{font-size:12px}.learn>small{font-size:11px}.learn .book{scale:.76}.row{font-size:14px}}
-@media(prefers-reduced-motion:reduce){.tile:hover{transform:none}}
+
 .services small svg,.row>svg:first-child{height:40px}
 .packs .book{color:white}.packs .book2{color:#123679}.packs .book svg{float:none}
 .clips .fan{transform:translate(9%,6%) rotate(-5deg)}.clips h2{font-size:clamp(25px,3.1vw,36px)}
@@ -17,3 +17,4 @@ html{scroll-padding-top:100px}
 .collage .fan{transform:translateX(7%)}.notify{top:69%;left:38%}.window em{font-size:22px}.window i{display:none}
 @media(max-width:540px){.window em{font-size:18px}.window b{margin:7px 0}.notify{left:31%;top:67%;font-size:11px}.phone{font-size:9px}.clips h2{font-size:6.3vw}.hero h1{font-size:7.8vw}}
 @media(min-width:961px){.rail{width:100%;max-width:none}.rail button{max-width:none;flex-basis:27%}}
+
