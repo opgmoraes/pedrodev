@@ -7,6 +7,8 @@
   .reveal.arrive{transform:translate3d(0,0,0);opacity:1;animation:none!important}
   .hero small.reveal,.hero h1.reveal,.hero p.reveal,.hero .actions.reveal{transition-delay:.04s}
   .hero h1.reveal{transition-delay:.12s}.hero p.reveal{transition-delay:.23s}.hero .actions.reveal{transition-delay:.34s}
+  .hero .portrait.reveal{transition-delay:.46s;transform:translate3d(0,28px,0) scale(.985)}
+  .hero .portrait.reveal.arrive{transform:translate3d(0,0,0) scale(1)}
   .dest .tile.reveal{transform:translate3d(0,22px,0) scale(.99)}
   .dest .tile.reveal.arrive{transform:translateY(0) scale(1)}
   .dest .tile:nth-child(2){transition-delay:.08s}.dest .tile:nth-child(3){transition-delay:.16s}
@@ -14,6 +16,11 @@
   .cover b.reveal{transition-delay:.22s}.cover p.reveal{transition-delay:.32s}
   .site .collage{transition:filter .45s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
   .site:hover .collage{transform:scale(1.035);filter:saturate(1.13)}
+  .dest .tile:not(.in-view) .window,.dest .tile:not(.in-view) .fan img,.dest .tile:not(.in-view) .notify,.dest .tile:not(.in-view) .phone,.dest .tile:not(.in-view):after,.services article:not(.in-view) .scene span{animation-play-state:paused}
+  .dest .tile.orque .phone{transition:translate .7s cubic-bezier(.22,1,.36,1)}
+  .dest .tile.orque:hover .phone{translate:0 -5px}
+  .dest .tile.builders img{transition:transform .8s cubic-bezier(.22,1,.36,1)}
+  .dest .tile.builders:hover img{transform:translateY(-4px)}
   .orque .phone{animation:bio-phone 6s ease-in-out infinite;transform-origin:bottom center}
   @keyframes bio-phone{0%,100%{transform:rotate(9deg) translateY(0)}50%{transform:rotate(7deg) translateY(-9px)}}
   .builders:after{animation:bio-lines 9s ease-in-out infinite}
@@ -26,4 +33,8 @@
   .rail button:hover video{transform:scale(1.055)}
   .btn svg:last-child,.go svg,.link svg{transition:transform .28s cubic-bezier(.2,.7,.2,1)}
   .btn:hover svg:last-child,.go:hover svg,.tile:hover .link svg{transform:translate(3px,-3px)}
+  .btn,.site .go,.dest .actions .btn{transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .38s ease,filter .38s ease}
+  .btn:hover,.site:hover .go,.dest .actions .btn:hover{transform:translateY(-3px);filter:brightness(1.05)}
+  .btn:active,.site:active .go,.dest .actions .btn:active{transform:translateY(0) scale(.985)}
 }
+@media(max-width:760px){.hero .portrait,.cover .photo img{translate:0!important;transform:none!important}.rail video{display:block}.dest .tile{backface-visibility:hidden}}

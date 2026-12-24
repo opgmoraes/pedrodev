@@ -40,7 +40,7 @@ const home=()=>head+`<section class="hero wrap"><div><small>Pedro Gomes · Found
 <div class="services"><article><div class="scene chat" aria-hidden="true"><span>${wa} Posso agendar pra sexta?</span><span>Claro! Pode ser às 14h?</span></div><small>${I('bot')} Agentes de IA e automações</small><h3>O que você gostaria de parar de fazer na mão?</h3><p>Responder mensagens, organizar informações, agendar reuniões, atualizar planilhas... Tem muita coisa na rotina de uma empresa que pode ser automatizada.</p><p>Desenvolvo agentes de IA e automações sob medida, integrados às ferramentas que você já utiliza.</p>${talk('Quero automatizar uma tarefa')}</article>
 <article><button type="button" class="scene reels" aria-label="Reproduzir prévia de motion" data-movie="0">${fan}<span class="play">${I('play')}</span></button><small>${I('film')} Motion com IA</small><h3>Tem um produto legal, mas é difícil explicar o que ele faz?</h3><p>Crio vídeos que combinam animação, design e inteligência artificial para apresentar seu produto, divulgar um lançamento ou dar vida ao seu conteúdo.</p><a class="btn" href="#motion">${I('play')} Ver alguns exemplos ↓</a></article></div></div></section>
 <section class="wrap block" id="motion"><small>Motion design</small><h2>Um pouco do que <u>eu tenho criado.</u></h2><p>Vídeos para produtos digitais, empresas e criadores de conteúdo. Escolha um para assistir.</p>
-<div class="rail" tabindex="0" aria-label="Galeria de vídeos">${[0,1,2].map(i=>'<button aria-label="Reproduzir '+['Trinca','Orque','Vídeo'][i]+'" data-movie="'+i+'"><video playsinline muted loop preload="metadata" poster="real-'+i+'.jpg" src="real-'+i+'.mp4"></video><span>'+I('play')+'</span></button>').join('')}</div><div class="actions"><button class="step" aria-label="Anterior">${I('chevron-left')}</button><button class="step" aria-label="Próximo">${I('chevron-right')}</button>${talk('Quero um vídeo assim')}</div></section>
+<div class="rail" tabindex="0" aria-label="Galeria de vídeos">${[0,1,2].map(i=>'<button aria-label="Reproduzir '+['Trinca','Orque','Vídeo'][i]+'" data-movie="'+i+'"><video playsinline muted loop preload="none" poster="real-'+i+'.jpg" src="real-'+i+'.mp4"></video><span>'+I('play')+'</span></button>').join('')}</div><div class="actions"><button class="step" aria-label="Anterior">${I('chevron-left')}</button><button class="step" aria-label="Próximo">${I('chevron-right')}</button>${talk('Quero um vídeo assim')}</div></section>
 <section class="process" id="processo"><div class="wrap block"><small>Como funciona</small><h2>Você me conta a ideia.<br><u>Eu te ajudo a executar.</u></h2><div class="phases">${phases.map(([key,title,desc],i)=>'<article><div><i>'+I(key)+'</i><small>Passo 0'+(i+1)+'</small></div><h3>'+title+'</h3><p>'+desc+'</p></article>').join('')}</div>${talk('Conversar sobre meu projeto')}</div></section>
 <section class="story" id="sobre"><div class="wrap block"><div class="stackPhoto"><div class="print">${photo(1)}</div><div class="stamp">${I('work')} Pedro Gomes</div></div>
 <div><small>Por trás dos projetos</small><h2>Prazer, <u>Pedro Gomes.</u></h2><p>Sou founder da Orque e desenvolvedor. Atuo na criação de agentes de IA, automações e vídeos com motion para empresas.</p><p>Em cada projeto, começo pelo objetivo e pelo contexto do negócio. A partir disso, defino uma solução adequada, desenvolvo e acompanho a entrega.</p><p>Se você precisa automatizar uma etapa da operação ou apresentar melhor seu produto, podemos conversar sobre o projeto.</p><button class="btn light" data-social>${I('instagram')} Acompanhar meu trabalho ${arrow}</button></div>
@@ -134,14 +134,18 @@ let drag
 document.onpointerdown=e=>{let r=e.target.closest('.rail');if(r&&e.pointerType==='mouse')drag=[r,e.clientX,r.scrollLeft]}
 document.onpointermove=e=>{if(!drag)return;let [r,x,l]=drag;if(Math.abs(e.clientX-x)>5){r.setPointerCapture(e.pointerId);r.scrollLeft=l+x-e.clientX}}
 document.onpointerup=document.onpointercancel=()=>drag=null
-let reveals, videoObserver
+let reveals, videoObserver, cardObserver
 function animateSections(){
  reveals?.disconnect()
  videoObserver?.disconnect()
+ cardObserver?.disconnect()
  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return
  reveals=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>{if(isIntersecting){target.classList.add('arrive');reveals.unobserve(target)}}),{threshold:.12,rootMargin:'0px 0px -35px 0px'})
  all('.hero small,.hero h1,.hero p,.hero .actions,.portrait,.tint .wrap>small,.tint h2,.services article,#motion>small,#motion h2,#motion>p,.phases article,.process .wrap>small,.process h2,.company,.print,.rail,.story .wrap>div:nth-child(2),.faq details,.siteFoot>div,.cover h1,.cover b,.cover p,.dest .tile,.dest .actions').forEach(el=>{el.classList.add('reveal');reveals.observe(el)})
- videoObserver=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>{if(isIntersecting){target.play().catch(()=>{})}else target.pause()}),{threshold:.55})
+ cardObserver=new IntersectionObserver(items=>items.forEach(({target,isIntersecting})=>target.classList.toggle('in-view',isIntersecting)),{threshold:.02})
+ all('.dest .tile,.cover,.services article').forEach(el=>cardObserver.observe(el))
+ if(matchMedia('(max-width:760px)').matches||navigator.connection?.saveData)return
+ videoObserver=new IntersectionObserver(items=>{items.forEach(({target,isIntersecting})=>{if(!isIntersecting)target.pause()});const active=all('.rail video').find(v=>v.getBoundingClientRect().width&&v.getBoundingClientRect().left>=0&&v.getBoundingClientRect().right<=innerWidth);all('.rail video').forEach(v=>{if(v===active)v.play().catch(()=>{});else v.pause()})},{threshold:.55})
  all('.rail video').forEach(el=>videoObserver.observe(el))
 }
 let scrollFrame=0
