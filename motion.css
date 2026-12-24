@@ -84,3 +84,29 @@
   }
 }
 
+/* Ritmo editorial dos serviços e galeria. */
+.tint{padding-block:clamp(76px,8vw,112px)}
+.tint .wrap>h2{margin-bottom:clamp(28px,4vw,46px)}
+.services{margin-top:0;align-items:stretch}
+.services article{padding:clamp(24px,3vw,36px);min-width:0}
+.services .scene{height:clamp(165px,17vw,215px);margin-bottom:26px}
+.services small{font-size:13px;letter-spacing:.015em}
+.services h3{font-size:clamp(27px,2.55vw,37px);line-height:1.13;margin:20px 0 8px;max-width:20ch}
+.services p{font-size:15px;line-height:1.62;max-width:46ch}
+.services .service-lead{font-size:17px;line-height:1.4;font-weight:800;letter-spacing:-.025em;color:#173f80;margin-top:16px}
+.services .btn{margin-top:auto;padding-top:15px;padding-bottom:15px}
+.services article:last-child p{margin-bottom:0}
+#motion{padding-block:clamp(82px,9vw,122px)}
+#motion>h2{max-width:18ch;margin-inline:auto}
+#motion>p{max-width:45ch;margin:18px auto 12px;font-size:17px;line-height:1.6}
+.rail-hint{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:15px 2px 7px;color:#28559b;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.rail-hint span{display:grid;place-items:center;width:27px;height:27px;border:1px solid #b6cff4;border-radius:50%;font-size:16px;letter-spacing:0}
+#motion .rail{gap:18px;margin:0 0 25px;padding:10px 2px 17px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+#motion .rail button{flex:0 0 clamp(250px,34%,390px);max-width:none;aspect-ratio:4/5.65;scroll-snap-align:start;border-radius:23px;box-shadow:0 14px 30px #0a285322}
+#motion .rail button:after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(transparent,#06132fbd);pointer-events:none}
+#motion .rail span{z-index:2;inset:auto 18px 18px auto}
+#motion .motion-label{position:absolute;z-index:2;left:20px;bottom:20px;color:white;font-size:18px;font-weight:800;letter-spacing:-.03em;text-shadow:0 2px 10px #0007}
+#motion .actions{gap:12px}
+@media(max-width:820px){.services{gap:16px}.services article{padding:24px}.services .scene{height:155px;margin-bottom:18px}.services h3{max-width:none}.services .btn{margin-top:26px}#motion .rail button{flex-basis:52%}}
+@media(max-width:540px){.tint{padding-block:65px}.tint .wrap>h2{margin-bottom:25px}.services article{padding:22px}.services .scene{height:145px}.services h3{font-size:26px;margin:17px 0 6px}.services .service-lead{font-size:16px;margin-top:14px}.services p{font-size:14px;line-height:1.55}.services .btn{margin-top:22px}#motion{padding-block:72px}#motion>p{font-size:15px}.rail-hint{margin-top:18px}#motion .rail button{flex-basis:76%;aspect-ratio:4/5.7}#motion .motion-label{font-size:16px}}
+
