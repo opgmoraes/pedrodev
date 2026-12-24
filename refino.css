@@ -44,6 +44,8 @@ dialog:has(video){padding:48px 12px 8px;background:#101e31;border:0}dialog video
 .ticker div{animation:bio-ticker 26s linear infinite;will-change:transform}
 .ticker span{display:inline-block;white-space:nowrap}
 .ticker i{font-style:normal;color:#7db5ff;padding:0 20px}
+.ticker i{display:inline-block;width:7px;height:7px;padding:0;margin:0 20px 1px;border-radius:2px;background:#7db5ff;transform:rotate(45deg);box-shadow:0 0 0 2px #7db5ff26}
+.phone strong{display:inline-flex;align-items:center;gap:4px}.phone strong svg{width:12px;height:12px}
 @keyframes bio-ticker{to{transform:translateX(-50%)}}
 .site{background:linear-gradient(153deg,#164891 0%,#0c285a 44%,#07152f 100%)}
 .site .collage{background:radial-gradient(circle at 43% 30%,#aed2ff 0%,#4d87e3 39%,#163d85 75%,#102d6b 100%)}

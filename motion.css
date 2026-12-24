@@ -3,11 +3,11 @@
   body:has(.hero):after{content:"";position:fixed;z-index:20;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#123f91,#7fb7ff);transform:scaleX(var(--scroll-progress,0));transform-origin:left;pointer-events:none}
   .hero .portrait{translate:0 var(--hero-shift,0px);transition:translate .15s linear}
   .cover .photo img{transform:scale(1.035) translateY(var(--cover-shift,0px));transition:transform .2s linear}
-  .reveal{transform:translateY(42px);transition-duration:.85s}
-  .reveal.arrive{transform:translateY(0)}
+  .reveal{transform:translate3d(0,22px,0);opacity:0;transition:transform 1.05s cubic-bezier(.22,1,.36,1),opacity 1.05s ease;animation:none!important}
+  .reveal.arrive{transform:translate3d(0,0,0);opacity:1;animation:none!important}
   .hero small.reveal,.hero h1.reveal,.hero p.reveal,.hero .actions.reveal{transition-delay:.04s}
   .hero h1.reveal{transition-delay:.12s}.hero p.reveal{transition-delay:.23s}.hero .actions.reveal{transition-delay:.34s}
-  .dest .tile.reveal{transform:translateY(38px) scale(.975)}
+  .dest .tile.reveal{transform:translate3d(0,22px,0) scale(.99)}
   .dest .tile.reveal.arrive{transform:translateY(0) scale(1)}
   .dest .tile:nth-child(2){transition-delay:.08s}.dest .tile:nth-child(3){transition-delay:.16s}
   .cover h1.reveal,.cover b.reveal,.cover p.reveal{transition-delay:.12s}
