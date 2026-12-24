@@ -62,3 +62,15 @@
   .btn:hover:after,.btn:focus-visible:after,.site:hover .go:after,.site:focus-visible .go:after{transform:translateX(120%)}
 }
 @media(prefers-reduced-motion:reduce){.site .fan img,.orque .phone span,.orque .phone strong,.services .chat span,.reels .fan img{animation:none!important}}
+
+@media(prefers-reduced-motion:no-preference){
+  .dest .tile,.services article{transition:transform .8s cubic-bezier(.22,1,.36,1),box-shadow .8s cubic-bezier(.22,1,.36,1),opacity 1s ease}
+  .dest .tile.arrive:hover,.services article.arrive:hover{transform:translateY(-7px) scale(1.008);box-shadow:0 24px 54px #092c5b24,0 0 0 1px #80b9ff43}
+  .dest .tile:active,.services article:active{transform:translateY(-2px) scale(.995)}
+  .orque:before,.builders:before{content:"";position:absolute;inset:-40%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 50%,#ffffff42,transparent 48%);translate:-20% 0;transition:translate 1.2s cubic-bezier(.22,1,.36,1)}
+  .orque:hover:before,.builders:hover:before{translate:20% 0}
+  .services article .scene{transition:transform .9s cubic-bezier(.22,1,.36,1),filter .9s ease}
+  .services article:hover .scene{transform:scale(1.035);filter:saturate(1.12)}
+  .services article .play{transition:scale .65s cubic-bezier(.22,1,.36,1),box-shadow .65s ease}
+  .services article:hover .play{scale:1.13;box-shadow:inset 0 2px 3px #fff7,0 12px 35px #0006}
+}
