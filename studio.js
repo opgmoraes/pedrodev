@@ -7,6 +7,23 @@ const contact={number:'5561993359477',instagram:'https://www.instagram.com/pedro
 const dialog=$('dialog'),box=$('#content')
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const motionReduced=()=>reduce.matches&&!document.documentElement.classList.contains('motion-enabled')
+if(reduce.matches){
+ const motionButton=document.createElement('button')
+ motionButton.className='motion-toggle'
+ motionButton.type='button'
+ motionButton.textContent='Ativar animações'
+ motionButton.setAttribute('aria-label','Ativar animações neste site')
+ motionButton.onclick=()=>{
+  try{sessionStorage.setItem('motion-enabled','yes')}catch{}
+  document.documentElement.classList.add('motion-enabled')
+  motionButton.remove()
+  location.reload()
+ }
+ try{if(sessionStorage.getItem('motion-enabled')==='yes')document.documentElement.classList.add('motion-enabled')}catch{}
+ if(!document.documentElement.classList.contains('motion-enabled'))document.body.append(motionButton)
+ else motionButton.remove()
+}
 const header=$('header'), rail=$('.rail'), portrait=$('.portrait')
 const page=document.body.id==='bio'?'bio':$('.detail')?(rail?'motion':'agentes'):'home'
 let origin='site'
@@ -39,14 +56,14 @@ if(header){
   header.classList.toggle('floating',scrollY>30)
   const active=links.filter(a=>$(a.hash)?.getBoundingClientRect().top<150).pop()
   links.forEach(a=>a.classList.toggle('current',a===active))
-  portrait?.style.setProperty('--shift',reduce.matches?'0px':Math.min(scrollY*.04,11)+'px')
+  portrait?.style.setProperty('--shift',motionReduced()?'0px':Math.min(scrollY*.12,34)+'px')
  }
  addEventListener('scroll',()=>{if(!requested){requested=true;requestAnimationFrame(scroll)}},{passive:true})
  scroll()
 }
 function magnetic(el,x,y,tilt=false){
  el.onpointermove=e=>{
-  if(reduce.matches||e.pointerType!=='mouse')return
+  if(motionReduced()||e.pointerType!=='mouse')return
   const r=el.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5
   el.style.setProperty(x,dx*(tilt?42:10)+'px')
   el.style.setProperty(y,dy*(tilt?34:8)+'px')
@@ -145,7 +162,7 @@ all('details').forEach(el=>{
  const summary=el.querySelector('summary')
  let anim
  summary.onclick=e=>{
-  if(reduce.matches)return
+  if(motionReduced())return
   e.preventDefault()
   if(anim)return
   const open=el.open,from=el.offsetHeight
@@ -170,7 +187,7 @@ if(reels){
 }
 let first=rail?.querySelector('video')
 function refresh(){
- const allowed=!dialog.open&&!document.hidden&&!reduce.matches&&!navigator.connection?.saveData
+ const allowed=!dialog.open&&!document.hidden&&!motionReduced()&&!navigator.connection?.saveData
  clips.forEach(v=>{
   const play=allowed&&visible.has(v)&&(v.closest('.rail')?!paused&&v===(hover||first):v.closest('.reels')?v===featured:true)
   if(play&&v.paused){v.muted=true;v.play().catch(()=>{})}
@@ -191,7 +208,7 @@ if('IntersectionObserver' in window){
 
 let raf=0,last=0,carry=0,direction=1,hold=false,speed=0,manualUntil=0
 function start(){
- if(!raf&&visible.has(rail)&&!document.hidden&&!reduce.matches&&!paused&&!dialog.open)raf=requestAnimationFrame(tick)
+ if(!raf&&visible.has(rail)&&!document.hidden&&!motionReduced()&&!paused&&!dialog.open)raf=requestAnimationFrame(tick)
 }
 function tick(t){
  raf=0
@@ -201,7 +218,7 @@ function tick(t){
   rail.scrollLeft+=speed*dt
   speed*=Math.exp(-dt/225)
  }else if(!drag&&!hold&&!rail.matches(':focus-within')&&t>manualUntil&&!navigator.connection?.saveData){
-  carry+=dt*.016
+  carry+=dt*.038
   if(carry>=1){
    rail.scrollLeft+=Math.floor(carry)*direction
    carry%=1
@@ -236,18 +253,17 @@ if(rail){
  }
  ;[prev,next].forEach((b,i)=>b.onclick=()=>{
   wait();hover=null
-  rail.scrollBy({left:(i?1:-1)*stride(),behavior:reduce.matches?'instant':'smooth'})
+  rail.scrollBy({left:(i?1:-1)*stride(),behavior:motionReduced()?'instant':'smooth'})
  })
  rail.onscroll=update
  addEventListener('resize',update)
  ;['visibilitychange','close'].forEach(event=>document.addEventListener(event,start,true))
  reduce.addEventListener('change',start)
  update()
- rail.onpointerenter=e=>{if(e.pointerType==='mouse')hold=true}
  rail.onpointerleave=()=>{hold=false;hover=null;refresh();update()}
  rail.onpointerdown=e=>{
   wait()
-  if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,prev:e.clientX,t:e.timeStamp,left:rail.scrollLeft}
+  if(e.pointerType==='mouse'&&e.button===0){hold=true;drag={x:e.clientX,prev:e.clientX,t:e.timeStamp,left:rail.scrollLeft}}
  }
  rail.onpointermove=e=>{
   if(!drag||!(e.buttons&1))return
@@ -263,8 +279,8 @@ if(rail){
  rail.onpointercancel=rail.onpointerup=rail.onlostpointercapture=e=>{
   if(!drag)return
   rail.classList.remove('dragging')
-  if(e.timeStamp-drag.t>90||reduce.matches||paused)speed=0
-  setTimeout(()=>drag=null,0)
+  if(e.timeStamp-drag.t>90||motionReduced()||paused)speed=0
+  setTimeout(()=>{drag=null;hold=false},0)
  }
  rail.addEventListener('wheel',wait,{passive:true})
  rail.addEventListener('touchmove',wait,{passive:true})
@@ -274,12 +290,14 @@ if(rail){
   b.onblur=()=>{hover=null;refresh();update()}
  })
 }
-if(!reduce.matches&&'IntersectionObserver' in window){
+if(!motionReduced()&&'IntersectionObserver' in window){
  const show=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
   if(isIntersecting){
-   target.animate([{translate:'0 25px',opacity:.32},{translate:'0 0',opacity:1}],{duration:820,easing:'cubic-bezier(.22,1,.36,1)'})
+   const siblings=[...target.parentElement.children]
+   const order=Math.max(0,siblings.indexOf(target))
+   target.animate([{transform:'translateY(48px) scale(.975)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1}],{duration:1050,delay:Math.min(order,3)*110,easing:'cubic-bezier(.22,1,.36,1)'})
    show.unobserve(target)
   }
- }),{rootMargin:'0px 0px 35px'})
- all('.services article,.section h2,.phases article,.work,.rail,.end,.showcase,footer').forEach(el=>show.observe(el))
+ }),{rootMargin:'0px 0px -5% 0px',threshold:.08})
+ all('.services article,.section h2,.phases article,.story .work,.story .text,.rail,.end,.showcase,footer').forEach(el=>show.observe(el))
 }
