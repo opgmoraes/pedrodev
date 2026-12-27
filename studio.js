@@ -72,9 +72,7 @@ function modal(html,title,movie=false){
  dialog.setAttribute('aria-label',title)
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
- const h=$('dialog h3')
- h.tabIndex=-1
- h.focus({preventScroll:true})
+ dialog.querySelector('.close').focus({preventScroll:true})
  refresh()
 }
 function brief(step){
