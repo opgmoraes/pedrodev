@@ -34,16 +34,27 @@ function menu(open){
 }
 if(header){
  const links=all('nav a[href^="#"]')
- let requested=false
+ const sections=links.map(a=>({link:a,section:$(a.hash)})).filter(x=>x.section)
+ let requested=false,navTimer=0,lastActive=null,lastShift=-1
+ function updateNav(){
+  navTimer=0
+  const active=sections.filter(({section})=>section.offsetTop<=scrollY+150).at(-1)?.link||null
+  if(active!==lastActive){links.forEach(a=>a.classList.toggle('current',a===active));lastActive=active}
+ }
  function scroll(){
   requested=false
-  header.classList.toggle('floating',scrollY>30)
-  const active=links.filter(a=>$(a.hash)?.getBoundingClientRect().top<150).pop()
-  links.forEach(a=>a.classList.toggle('current',a===active))
-  portrait?.style.setProperty('--shift',motionReduced()?'0px':Math.min(scrollY*.12,34)+'px')
+  const y=scrollY
+  const floating=y>30
+  if(header.classList.contains('floating')!==floating)header.classList.toggle('floating',floating)
+  if(portrait&&y<600){
+   const shift=motionReduced()?0:Math.min(y*.12,34)
+   if(Math.abs(shift-lastShift)>.5){portrait.style.setProperty('--shift',shift+'px');lastShift=shift}
+  }
+  if(!navTimer)navTimer=setTimeout(updateNav,90)
  }
  addEventListener('scroll',()=>{if(!requested){requested=true;requestAnimationFrame(scroll)}},{passive:true})
  scroll()
+ updateNav()
 }
 function magnetic(el,x,y,tilt=false){
  el.onpointermove=e=>{
@@ -190,7 +201,7 @@ if('IntersectionObserver' in window){
  if(rail)observer.observe(rail)
 }
 
-let raf=0,last=0,direction=1,hold=false,speed=0,manualUntil=0
+let raf=0,last=0,direction=1,hold=false,speed=0,manualUntil=0,maxScroll=0
 function start(){
  if(!raf&&visible.has(rail)&&!document.hidden&&!motionReduced()&&!paused&&!dialog.open)raf=requestAnimationFrame(tick)
 }
@@ -203,20 +214,21 @@ function tick(t){
   speed*=Math.exp(-dt/225)
  }else if(!drag&&!hold&&!rail.matches(':focus-within')&&t>manualUntil&&!navigator.connection?.saveData){
   rail.scrollLeft+=dt*.028*direction
-  if(rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-1)direction=-1
+  if(rail.scrollLeft>=maxScroll-1)direction=-1
   if(rail.scrollLeft<=1)direction=1
  }
  start()
 }
 if(rail){
  const [pause,prev,next]=all('.steps button'),cards=all('.rail button')
- const stride=()=>cards[1].offsetLeft-cards[0].offsetLeft
+ let cardStride=1,updateFrame=0
+ const measure=()=>{cardStride=cards[1].offsetLeft-cards[0].offsetLeft;maxScroll=rail.scrollWidth-rail.clientWidth;update()}
  const wait=()=>{manualUntil=performance.now()+5000;speed=0}
  function update(){
   const pos=rail.scrollLeft
-  prev.disabled=pos<=1
-  next.disabled=pos+rail.clientWidth>=rail.scrollWidth-1
-  const index=Math.max(0,Math.min(cards.length-1,Math.round(pos/stride())))
+  if(prev.disabled!==(pos<=1))prev.disabled=pos<=1
+  if(next.disabled!==(pos>=maxScroll-1))next.disabled=pos>=maxScroll-1
+  const index=Math.max(0,Math.min(cards.length-1,Math.round(pos/cardStride)))
   const active=cards[index].querySelector('video')
   if(first!==active){first=active;refresh()}
   const counter=$('.steps output')
@@ -233,13 +245,13 @@ if(rail){
  }
  ;[prev,next].forEach((b,i)=>b.onclick=()=>{
   wait();hover=null
-  rail.scrollBy({left:(i?1:-1)*stride(),behavior:motionReduced()?'instant':'smooth'})
+  rail.scrollBy({left:(i?1:-1)*cardStride,behavior:motionReduced()?'instant':'smooth'})
  })
- rail.onscroll=update
- addEventListener('resize',update)
+ rail.onscroll=()=>{if(!updateFrame)updateFrame=requestAnimationFrame(()=>{updateFrame=0;update()})}
+ addEventListener('resize',measure)
  ;['visibilitychange','close'].forEach(event=>document.addEventListener(event,start,true))
  reduce.addEventListener('change',start)
- update()
+ measure()
  rail.onpointerleave=()=>{hold=false;hover=null;refresh();update()}
  rail.onpointerdown=e=>{
   wait()
