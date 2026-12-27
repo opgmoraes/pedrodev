@@ -5,83 +5,137 @@ const icons={"bot":"<svg aria-hidden=\"true\"\n  xmlns=\"http://www.w3.org/2000/
 const I=name=>icons[name]
 const contact={number:'5561993359477',instagram:'https://www.instagram.com/pedrogm.dev/',builders:'https://www.instagram.com/forbuilders.br/',orque:'https://www.instagram.com/orque.br/'}
 const dialog=$('dialog'),box=$('#content')
-let draft={topic:'',detail:''}
-let dialogY=0;function modal(html,title='Contato'){
- box.innerHTML=html
- dialog.setAttribute('aria-label',title)
- if(!dialog.open){dialogY=scrollY;dialog.showModal();scrollTo(0,dialogY)}
- dialog.scrollTop=0
- const heading=$('dialog h3')
- if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
-}
-
-dialog.addEventListener('close',()=>{if(!dialog.open)box.replaceChildren()})
-const topics=['Criar um agente de IA','Automatizar uma tarefa','Produzir um vídeo com motion','Ainda não sei bem, quero conversar']
-function brief(source){
- if(source!=="" && topics[source])draft.topic=topics[source]
- modal(`<form id="brief"><h3>Me conta um pouco sobre <u>o seu projeto.</u></h3><p>Não precisa ter tudo definido. É só para eu entender melhor como posso te ajudar.</p><fieldset><legend>O que você tem em mente?</legend>${topics.map((t,i)=>'<label><input type="radio" name="topic" value="'+i+'" '+(draft.topic===t?'checked':'')+'>'+I(['bot','power','film','message'][i])+t+'</label>').join('')}</fieldset><label for="need">Quer me contar mais alguma coisa? <small>Opcional</small></label><textarea id="need" rows="3" maxlength="600" placeholder="Pode escrever do seu jeito. O que você faz, o que precisa ou alguma ideia que teve..."></textarea><button class="btn" type="submit">Preparar mensagem ${arrow}</button><button class="skip" type="button" data-direct>${wa} Prefiro ir direto para o WhatsApp.</button></form>`, 'Seu projeto')
- $('#need').value=draft.detail
- $('#need').oninput=e=>draft.detail=e.target.value
- $('#brief').onchange=e=>{if(e.target.name==='topic')draft.topic=topics[e.target.value]}
- $('#brief').onsubmit=e=>{e.preventDefault();review(false)}
-}
-function review(skip){
- const line=skip||!draft.topic?'Quero conversar sobre um projeto.':['Quero criar um agente de IA.','Quero automatizar uma tarefa.','Quero produzir um vídeo com motion.','Ainda não sei bem o que preciso e gostaria de conversar.'][topics.indexOf(draft.topic)]
- const msg='Oi, Pedro! '+line+(!skip&&draft.detail.trim()?'\n\n'+draft.detail.trim():'')
- const ready=/^\d{10,15}$/.test(contact.number),href='https://wa.me/'+contact.number+'?text='+encodeURIComponent(msg)
- if(skip&&ready){window.open(href,'_blank','noopener');return}
- modal('<h3>Tudo certo por aqui?</h3><p>Preparei essa mensagem com base no que você me contou. Agora é só conferir e continuar pelo WhatsApp.</p><p class="preview"></p>'+(ready?'<a class="btn" target="_blank" rel="noopener" href="'+href+'">'+wa+' Continuar no WhatsApp</a>':'<button class="btn" disabled>'+wa+' Continuar no WhatsApp</button><small class="note">Prévia sem envio. Número ainda não configurado.</small><button data-copy>Copiar mensagem</button>')+'<button class="skip" data-back>← Quero alterar alguma coisa</button>','Revisar mensagem')
- $('.preview').textContent=msg
-}
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const header=$('header'), rail=$('.rail'), portrait=$('.portrait')
+const page=document.body.id==='bio'?'bio':$('.detail')?(rail?'motion':'agentes'):'home'
+let origin='site'
+try{
+ if(page==='bio'||new URLSearchParams(location.search).get('origem')==='bio')sessionStorage.setItem('origem','bio')
+ origin=sessionStorage.getItem('origem')==='bio'?'bio':'site'
+}catch{}
+function track(name,data={}){
+ window.va?.('event',{name,data:{page,origin,...data}})
+}
+if(location.protocol!=='file:')all('a[href]').forEach(a=>{
+ if(a.origin===location.origin&&a.pathname.endsWith('.html'))a.pathname=a.pathname==='/index.html'?'/':a.pathname.slice(0,-5)
+})
+const legacy=()=>{
+ if(page!=='home')return
+ if(location.hash==='#bio')location.replace(location.protocol==='file:'?'bio.html':'/bio')
+ if(location.hash==='#videos')location.replace('#motion')
+}
+legacy()
+addEventListener('hashchange',legacy)
 function menu(open){
  header?.classList.toggle('open',open)
  $('.menu')?.setAttribute('aria-expanded',open)
 }
 if(header){
- const legacy=()=>{if(location.hash==='#bio')location.replace(location.protocol==='file:'?'bio.html':'/bio')}
- legacy()
- addEventListener('hashchange',legacy)
- if(location.hash==='#videos')location.replace('#motion')
- const links=all('nav a')
+ const links=all('nav a[href^="#"]')
+ let requested=false
  function scroll(){
+  requested=false
   header.classList.toggle('floating',scrollY>30)
-  const active=links.filter(a=>$(a.hash).getBoundingClientRect().top<150).pop()
+  const active=links.filter(a=>$(a.hash)?.getBoundingClientRect().top<150).pop()
   links.forEach(a=>a.classList.toggle('current',a===active))
-  portrait.style.setProperty('--shift',reduce.matches?'0px':Math.min(scrollY*.06,12)+'px')
+  portrait?.style.setProperty('--shift',reduce.matches?'0px':Math.min(scrollY*.04,11)+'px')
  }
- addEventListener('scroll',scroll,{passive:true})
+ addEventListener('scroll',()=>{if(!requested){requested=true;requestAnimationFrame(scroll)}},{passive:true})
  scroll()
- portrait.onpointermove=e=>{
-  if(reduce.matches||e.pointerType!=='mouse')return
-  const r=portrait.getBoundingClientRect()
-  portrait.style.setProperty('--x',((e.clientX-r.left)/r.width-.5)*40+'px')
-  portrait.style.setProperty('--y',((e.clientY-r.top)/r.height-.5)*30+'px')
- }
- portrait.onpointerleave=()=>{portrait.style.removeProperty('--x');portrait.style.removeProperty('--y')}
 }
-let drag=null
+function magnetic(el,x,y,tilt=false){
+ el.onpointermove=e=>{
+  if(reduce.matches||e.pointerType!=='mouse')return
+  const r=el.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5
+  el.style.setProperty(x,dx*(tilt?42:10)+'px')
+  el.style.setProperty(y,dy*(tilt?34:8)+'px')
+  if(tilt){
+   el.style.setProperty('--rx',-dy*5+'deg')
+   el.style.setProperty('--ry',dx*6+'deg')
+  }
+ }
+ el.onpointerleave=()=>[x,y,'--rx','--ry'].forEach(p=>el.style.removeProperty(p))
+}
+if(portrait)magnetic(portrait,'--x','--y',true)
+all('.btn').forEach(el=>magnetic(el,'--mx','--my'))
+const topics=[
+ ['bot','Criar um agente de IA','O que o agente precisa fazer?','Ex. responder dúvidas e agendar consultas pelo WhatsApp.'],
+ ['power','Automatizar uma tarefa','Qual tarefa você repete todo dia?','Ex. copiar os dados de pedidos para uma planilha.'],
+ ['film','Produzir um vídeo com motion','O que você quer mostrar no vídeo?','Ex. apresentar uma função do meu app em um Reel.'],
+ ['message','Ainda estou decidindo','O que você gostaria de resolver?','Conte um pouco sobre a sua ideia.']
+]
+let project='',topic='',detail='',drag=null,lastMovie=''
+function modal(html,title,movie=false){
+ dialog.classList.toggle('movie',movie)
+ box.innerHTML=html
+ dialog.setAttribute('aria-label',title)
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+ const h=$('dialog h3')
+ h.tabIndex=-1
+ h.focus({preventScroll:true})
+ refresh()
+}
+function brief(step){
+ const topicData=topics[topic]
+ let title,content
+ const direct=`<a class="skip" href="https://wa.me/${contact.number}" target="_blank" rel="noopener">Ir direto ao WhatsApp</a>`
+ if(step===1){
+  title='Como posso te ajudar?'
+  content=topics.map(([icon,label],i)=>`<button class="opt" data-choice="${i}">${I(icon)}${label}</button>`).join('')+direct
+ }else if(step===2){
+  title=topicData[2]
+  content=`<form id="brief"><p>${project?'Referência escolhida — '+project:'Uma frase já ajuda a começar.'}</p><label for="need">Detalhes do projeto (opcional)</label><textarea id="need" rows="3" maxlength="600" placeholder="${topicData[3]}"></textarea><button class="btn">Revisar mensagem</button></form><button class="back" data-step="1">Escolher outro serviço</button>${direct}`
+ }else{
+  title='Tudo certo para enviar?'
+  content=`<p class="preview"></p><a class="btn" target="_blank" rel="noopener">${wa}Continuar no WhatsApp</a><button class="back" data-step="2">Editar mensagem</button>`
+ }
+ modal(`<small class="counter">Etapa ${step} de 3</small><h3>${title}</h3>${content}`,title)
+ if(step===2){
+  $('#need').value=detail
+  $('#need').oninput=e=>detail=e.target.value
+  $('#brief').onsubmit=e=>{e.preventDefault();brief(3)}
+ }
+ if(step===3){
+  const line=['Quero criar um agente de IA.','Quero automatizar uma tarefa.','Quero produzir um vídeo com motion.','Quero conversar sobre um projeto.'][topic]
+  const msg='Oi, Pedro! '+line+(project?' Gostei do vídeo '+project+' e quero algo nessa linha.':'')+(detail.trim()?'\n\n'+detail.trim():'')
+  $('.preview').textContent=msg
+  $('dialog a').href='https://wa.me/'+contact.number+'?text='+encodeURIComponent(msg)
+ }
+}
+function movie(id){
+ const card=$('.rail [data-movie="'+id+'"]')
+ const name=card?.querySelector('strong').textContent||'Orque'
+ const desc=card?.querySelector('.description').textContent||'Como a Orque preenche horários vagos na agenda da clínica.'
+ const category=card?.querySelector('small').textContent||'Tecnologia'
+ lastMovie=name
+ modal(`<h3>${name}</h3><video controls autoplay playsinline poster="cover-${id}.jpg" src="real-${id}.mp4"></video><p><b>${category}</b> · ${desc}</p><button class="btn" data-talk="2" data-reference>Quero um vídeo assim</button>`,name,true)
+ const player=$('dialog video')
+ player.onplaying=()=>{track('Video iniciado',{video:name});player.onplaying=null}
+ player.onended=()=>track('Video concluido',{video:name})
+}
+dialog.addEventListener('close',()=>{box.replaceChildren();refresh()})
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a')
  if(b?.matches('.menu'))return menu(!header.classList.contains('open'))
  menu(false)
  if(!b)return
  const d=b.dataset
- if('talk' in d){e.preventDefault();draft={topic:'',detail:''};brief(d.talk);previews()}
- if('back' in d)brief('')
- if('direct' in d)review(true)
- if(d.movie){
-  if(drag?.moved)return
-  const video=document.createElement('video')
-  video.controls=video.autoplay=video.playsInline=true
-  video.src='real-'+d.movie+'.mp4'
-  modal('',b.getAttribute('aria-label'))
-  box.append(video)
-  previews()
- }
- if(b.matches('.close'))dialog.close()
+ if('talk' in d){
+  e.preventDefault()
+  topic=d.talk;detail=''
+  project='reference' in d||b.matches('#motion>.btn')?lastMovie:''
+  track('Orcamento aberto',{servico:topic||'geral'})
+  brief(topic!==''?2:1)
+ }else if('choice' in d){
+  if(topic!==d.choice){detail='';project=''}
+  topic=d.choice;brief(2)
+ }else if(d.step)brief(+d.step)
+ else if(d.movie&&!drag?.moved)movie(d.movie)
+ else if(b.matches('.close'))dialog.close()
+ else if(b.hostname==='wa.me')track('WhatsApp',{servico:b.closest('dialog')&&topic!==''?topics[topic][1]:'direto',referencia:b.closest('dialog')?project:''})
+ else if(page==='bio'&&b.href)track('Link da bio',{destino:b.matches('.site')?'Serviços':b.pathname})
 })
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
 dialog.addEventListener('click',e=>{
@@ -89,69 +143,145 @@ dialog.addEventListener('click',e=>{
  const r=dialog.getBoundingClientRect()
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
 })
-const videos=all('.rail video')
-let visible=false,hover=null
-function previews(){
- const allowed=visible&&!dialog.open&&!document.hidden&&!reduce.matches&&!navigator.connection?.saveData
- const bounds=rail?.getBoundingClientRect()
- const first=allowed&&videos.find(v=>{
-  const r=v.getBoundingClientRect()
-  return r.left>=bounds.left-1&&r.right<=bounds.right+1
- })
- const active=allowed&&(hover||first)
- videos.forEach(v=>{
-  if(v===active){v.muted=true;v.play().catch(()=>{})}
-  else v.pause()
+all('details').forEach(el=>{
+ const summary=el.querySelector('summary')
+ let anim
+ summary.onclick=e=>{
+  if(reduce.matches)return
+  e.preventDefault()
+  if(anim)return
+  const open=el.open,from=el.offsetHeight
+  el.open=true
+  el.style.overflow='hidden'
+  anim=el.animate([{height:from+'px'},{height:(open?summary.offsetHeight+1:el.offsetHeight)+'px'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'})
+  anim.onfinish=()=>{el.open=!open;el.style.overflow='';anim=null}
+ }
+})
+const visible=new Set(),clips=all('video[muted]'),reels=$('.reels')
+let hover=null,featured=reels?.querySelectorAll('video')[1],paused=false
+function selectClip(v){
+ featured=v
+ reels.dataset.movie=v.src.match(/clip-(\d+)/)[1]
+ reels.setAttribute('aria-label','Assistir a '+({0:'Trinca',1:'Orque',3:'Roxinho'})[reels.dataset.movie])
+ all('.reels video').forEach(el=>el.classList.toggle('active',el===v))
+ refresh()
+}
+if(reels){
+ all('.reels video').forEach(v=>v.onpointerenter=e=>{if(e.pointerType==='mouse')selectClip(v)})
+ reels.onpointerleave=()=>selectClip(reels.querySelectorAll('video')[1])
+}
+let first=rail?.querySelector('video')
+function refresh(){
+ const allowed=!dialog.open&&!document.hidden&&!reduce.matches&&!navigator.connection?.saveData
+ clips.forEach(v=>{
+  const play=allowed&&visible.has(v)&&(v.closest('.rail')?!paused&&v===(hover||first):v.closest('.reels')?v===featured:true)
+  if(play&&v.paused){v.muted=true;v.play().catch(()=>{})}
+  else if(!play&&!v.paused)v.pause()
  })
 }
-if(rail){
- const steps=all('.steps button')
- const update=()=>{
-  steps[0].disabled=rail.scrollLeft<=1
-  steps[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1
+document.addEventListener('visibilitychange',refresh)
+reduce.addEventListener('change',refresh)
+if('IntersectionObserver' in window){
+ const observer=new IntersectionObserver(entries=>{
+  entries.forEach(({target,isIntersecting})=>isIntersecting?visible.add(target):visible.delete(target))
+  refresh()
+  if(rail)start()
+ },{threshold:.2})
+ clips.forEach(v=>observer.observe(v))
+ if(rail)observer.observe(rail)
+}
+
+let raf=0,last=0,carry=0,direction=1,hold=false,speed=0,manualUntil=0
+function start(){
+ if(!raf&&visible.has(rail)&&!document.hidden&&!reduce.matches&&!paused&&!dialog.open)raf=requestAnimationFrame(tick)
+}
+function tick(t){
+ raf=0
+ const dt=Math.min(38,t-(last||t))
+ last=t
+ if(!drag&&Math.abs(speed)>.04){
+  rail.scrollLeft+=speed*dt
+  speed*=Math.exp(-dt/225)
+ }else if(!drag&&!hold&&!rail.matches(':focus-within')&&t>manualUntil&&!navigator.connection?.saveData){
+  carry+=dt*.016
+  if(carry>=1){
+   rail.scrollLeft+=Math.floor(carry)*direction
+   carry%=1
+   if(rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-1)direction=-1
+   if(rail.scrollLeft<=1)direction=1
+  }
  }
- steps.forEach((b,i)=>b.onclick=()=>rail.scrollBy({left:(i?1:-1)*(rail.children[1].offsetLeft-rail.children[0].offsetLeft),behavior:reduce.matches?'instant':'smooth'}))
+ start()
+}
+if(rail){
+ const [pause,prev,next]=all('.steps button'),cards=all('.rail button')
+ const stride=()=>cards[1].offsetLeft-cards[0].offsetLeft
+ const wait=()=>{manualUntil=performance.now()+5000;speed=0}
+ function update(){
+  const pos=rail.scrollLeft
+  prev.disabled=pos<=1
+  next.disabled=pos+rail.clientWidth>=rail.scrollWidth-1
+  const index=Math.max(0,Math.min(cards.length-1,Math.round(pos/stride())))
+  const active=cards[index].querySelector('video')
+  if(first!==active){first=active;refresh()}
+  const counter=$('.steps output')
+  const selected=hover?cards.indexOf(hover.parentNode):index
+  const label=String(selected+1).padStart(2,'0')+' / 06'
+  if(counter.textContent!==label)counter.textContent=label
+ }
+ pause.onclick=()=>{
+  paused=!paused
+  pause.textContent=paused?'▷':'Ⅱ'
+  pause.setAttribute('aria-label',paused?'Retomar movimento':'Pausar movimento')
+  if(paused){cancelAnimationFrame(raf);raf=0}
+  refresh();start()
+ }
+ ;[prev,next].forEach((b,i)=>b.onclick=()=>{
+  wait();hover=null
+  rail.scrollBy({left:(i?1:-1)*stride(),behavior:reduce.matches?'instant':'smooth'})
+ })
  rail.onscroll=update
- rail.addEventListener('scrollend',()=>{hover=null;previews()})
  addEventListener('resize',update)
+ ;['visibilitychange','close'].forEach(event=>document.addEventListener(event,start,true))
+ reduce.addEventListener('change',start)
  update()
+ rail.onpointerenter=e=>{if(e.pointerType==='mouse')hold=true}
+ rail.onpointerleave=()=>{hold=false;hover=null;refresh();update()}
  rail.onpointerdown=e=>{
-  drag=null
-  if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,left:rail.scrollLeft}
+  wait()
+  if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,prev:e.clientX,t:e.timeStamp,left:rail.scrollLeft}
  }
  rail.onpointermove=e=>{
   if(!drag||!(e.buttons&1))return
-  if(Math.abs(e.clientX-drag.x)>5){
+  if(Math.abs(e.clientX-drag.x)>5||drag.moved){
    drag.moved=true
    rail.classList.add('dragging')
    rail.setPointerCapture(e.pointerId)
    rail.scrollLeft=drag.left+drag.x-e.clientX
+   speed=Math.max(-2,Math.min(2,(drag.prev-e.clientX)/Math.max(8,e.timeStamp-drag.t)))
+   drag.prev=e.clientX;drag.t=e.timeStamp
   }
  }
- rail.onlostpointercapture=rail.onpointercancel=rail.onpointerup=()=>{
+ rail.onpointercancel=rail.onpointerup=rail.onlostpointercapture=e=>{
+  if(!drag)return
   rail.classList.remove('dragging')
+  if(e.timeStamp-drag.t>90||reduce.matches||paused)speed=0
   setTimeout(()=>drag=null,0)
  }
- videos.forEach(v=>{
-  v.parentNode.onpointerenter=e=>{if(e.pointerType==='mouse'&&!drag){hover=v;previews()}}
+ rail.addEventListener('wheel',wait,{passive:true})
+ rail.addEventListener('touchmove',wait,{passive:true})
+ cards.forEach(b=>{
+  b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!drag){hover=b.querySelector('video');refresh();update()}}
+  b.onfocus=()=>{hover=b.querySelector('video');refresh();update()}
+  b.onblur=()=>{hover=null;refresh();update()}
  })
- rail.onpointerleave=()=>{hover=null;previews()}
- dialog.addEventListener('close',previews)
- document.addEventListener('visibilitychange',previews)
- reduce.addEventListener('change',previews)
- if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
-  visible=entry.isIntersecting
-  previews()
- },{threshold:.22}).observe(rail)
 }
 if(!reduce.matches&&'IntersectionObserver' in window){
- const observer=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
+ const show=new IntersectionObserver(entries=>entries.forEach(({target,isIntersecting})=>{
   if(isIntersecting){
-   target.animate([{translate:'0 24px',opacity:.25},{translate:'0 0',opacity:1}],{duration:850,easing:'cubic-bezier(.22,1,.36,1)'})
-   observer.unobserve(target)
+   target.animate([{translate:'0 25px',opacity:.32},{translate:'0 0',opacity:1}],{duration:820,easing:'cubic-bezier(.22,1,.36,1)'})
+   show.unobserve(target)
   }
- }),{rootMargin:'0px 0px 40px'})
- all('.services article,.section h2,.phases article,.work,.company,.rail,.end').forEach(el=>observer.observe(el))
+ }),{rootMargin:'0px 0px 35px'})
+ all('.services article,.section h2,.phases article,.work,.rail,.end,.showcase,footer').forEach(el=>show.observe(el))
 }
-
-if(location.protocol==='file:'&&$('.tile.site'))$('.tile.site').href='index.html'

@@ -1,1 +1,17 @@
-{"outputDirectory":".","rewrites":[{"source":"/bio","destination":"/bio.html"}]}
+{
+  "outputDirectory": ".",
+  "rewrites": [
+    {
+      "source": "/bio",
+      "destination": "/bio.html"
+    },
+    {
+      "source": "/agentes",
+      "destination": "/agentes.html"
+    },
+    {
+      "source": "/motion",
+      "destination": "/motion.html"
+    }
+  ]
+}
