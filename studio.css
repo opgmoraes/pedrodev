@@ -300,6 +300,6 @@ footer{padding-top:45px;gap:26px 16px;font-size:13px}
 .watch span{width:32px;height:32px}
 .tile h2{font-size:27px}
 }
-@media(prefers-reduced-motion:reduce){
-html:not(.motion-enabled) *,html:not(.motion-enabled) *:before,html:not(.motion-enabled) *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:799px) and (prefers-reduced-motion:reduce){
+*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }

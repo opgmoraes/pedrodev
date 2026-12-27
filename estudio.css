@@ -2,8 +2,6 @@
 :root{--bg:#08090b;--ink:#f5f5f3;--blue:#245aff;--sky:#78a5ff;--panel:#141519;--line:#ffffff1c;--muted:#afb4be}
 html{background:#08090b}
 body{font-family:Manrope,Arial,sans-serif;overflow-x:clip}
-.motion-toggle{position:fixed;right:18px;bottom:18px;z-index:50;border:1px solid #ffffff55;border-radius:999px;background:#245aff;color:#fff;padding:12px 18px;font:600 14px Manrope,Arial,sans-serif;box-shadow:0 10px 34px #0007;cursor:pointer}
-.motion-toggle:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #home main{overflow-x:clip}
 body:before{content:'';position:fixed;inset:0;z-index:20;pointer-events:none;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' width='170' height='170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");opacity:.035}
 h1,h2,h3,.name{font-weight:750;line-height:1.03;letter-spacing:-.063em}
@@ -91,6 +89,10 @@ nav a.current:after{transform:scale(1)}
 .reels video:nth-child(2){z-index:1;top:8%}
 .reels video:nth-child(3){right:8%;rotate:12deg}
 .reels video.active{transform:translateY(-6%);z-index:2}
+.reels video:first-child{animation:reel-breathe 6.4s ease-in-out infinite alternate}
+.reels video:nth-child(2){animation:reel-breathe 7.8s -2s ease-in-out infinite alternate}
+.reels video:nth-child(3){animation:reel-breathe 6.9s -4s ease-in-out infinite alternate}
+@keyframes reel-breathe{to{translate:0 -9px}}
 .reels .play{pointer-events:none;z-index:3}
 #motion .row{margin-bottom:26px;flex-wrap:wrap}
 .steps output{font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted);margin-right:8px}
@@ -313,7 +315,7 @@ h2{font-size:clamp(31px,8.5vw,45px)}
 .site .mock{top:30%}
 .social a{padding-inline:13px}
 }
-@media(prefers-reduced-motion:reduce){
-html:not(.motion-enabled) .dots,html:not(.motion-enabled) .steps .pause{display:none}
-html:not(.motion-enabled) .frame,html:not(.motion-enabled) .btn,html:not(.motion-enabled) .tag{translate:none}
+@media(max-width:799px) and (prefers-reduced-motion:reduce){
+.dots,.steps .pause{display:none}
+.frame,.btn,.tag{translate:none}
 }

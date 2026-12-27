@@ -7,23 +7,7 @@ const contact={number:'5561993359477',instagram:'https://www.instagram.com/pedro
 const dialog=$('dialog'),box=$('#content')
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-const motionReduced=()=>reduce.matches&&!document.documentElement.classList.contains('motion-enabled')
-if(reduce.matches){
- const motionButton=document.createElement('button')
- motionButton.className='motion-toggle'
- motionButton.type='button'
- motionButton.textContent='Ativar animações'
- motionButton.setAttribute('aria-label','Ativar animações neste site')
- motionButton.onclick=()=>{
-  try{sessionStorage.setItem('motion-enabled','yes')}catch{}
-  document.documentElement.classList.add('motion-enabled')
-  motionButton.remove()
-  location.reload()
- }
- try{if(sessionStorage.getItem('motion-enabled')==='yes')document.documentElement.classList.add('motion-enabled')}catch{}
- if(!document.documentElement.classList.contains('motion-enabled'))document.body.append(motionButton)
- else motionButton.remove()
-}
+const motionReduced=()=>reduce.matches&&innerWidth<800
 const header=$('header'), rail=$('.rail'), portrait=$('.portrait')
 const page=document.body.id==='bio'?'bio':$('.detail')?(rail?'motion':'agentes'):'home'
 let origin='site'
@@ -206,7 +190,7 @@ if('IntersectionObserver' in window){
  if(rail)observer.observe(rail)
 }
 
-let raf=0,last=0,carry=0,direction=1,hold=false,speed=0,manualUntil=0
+let raf=0,last=0,direction=1,hold=false,speed=0,manualUntil=0
 function start(){
  if(!raf&&visible.has(rail)&&!document.hidden&&!motionReduced()&&!paused&&!dialog.open)raf=requestAnimationFrame(tick)
 }
@@ -218,13 +202,9 @@ function tick(t){
   rail.scrollLeft+=speed*dt
   speed*=Math.exp(-dt/225)
  }else if(!drag&&!hold&&!rail.matches(':focus-within')&&t>manualUntil&&!navigator.connection?.saveData){
-  carry+=dt*.038
-  if(carry>=1){
-   rail.scrollLeft+=Math.floor(carry)*direction
-   carry%=1
-   if(rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-1)direction=-1
-   if(rail.scrollLeft<=1)direction=1
-  }
+  rail.scrollLeft+=dt*.028*direction
+  if(rail.scrollLeft>=rail.scrollWidth-rail.clientWidth-1)direction=-1
+  if(rail.scrollLeft<=1)direction=1
  }
  start()
 }
@@ -295,7 +275,7 @@ if(!motionReduced()&&'IntersectionObserver' in window){
   if(isIntersecting){
    const siblings=[...target.parentElement.children]
    const order=Math.max(0,siblings.indexOf(target))
-   target.animate([{transform:'translateY(48px) scale(.975)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1}],{duration:1050,delay:Math.min(order,3)*110,easing:'cubic-bezier(.22,1,.36,1)'})
+   target.animate([{transform:'translate3d(0,30px,0)',opacity:.01},{transform:'translate3d(0,0,0)',opacity:1}],{duration:1050,delay:Math.min(order,2)*90,easing:'cubic-bezier(.22,1,.36,1)'})
    show.unobserve(target)
   }
  }),{rootMargin:'0px 0px -5% 0px',threshold:.08})
