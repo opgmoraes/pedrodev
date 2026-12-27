@@ -108,7 +108,7 @@ function movie(id){
  const desc=card?.querySelector('.description').textContent||'Como a Orque preenche horários vagos na agenda da clínica.'
  const category=card?.querySelector('small').textContent||'Tecnologia'
  lastMovie=name
- modal(`<h3>${name}</h3><video controls autoplay playsinline poster="cover-${id}.jpg" src="real-${id}.mp4"></video><p><b>${category}</b> · ${desc}</p><button class="btn" data-talk="2" data-reference>Quero um vídeo assim</button>`,name,true)
+ modal(`<h3>${name}</h3><video controls autoplay playsinline poster="cover-${id}.jpg" src="real-${id}.mp4"></video><p class="movie-copy"><span>${category}</span>${desc}</p><button class="btn" data-talk="2" data-reference>Quero um vídeo assim</button>`,name,true)
  const player=$('dialog video')
  player.onplaying=()=>{track('Video iniciado',{video:name});player.onplaying=null}
  player.onended=()=>track('Video concluido',{video:name})

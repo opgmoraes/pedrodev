@@ -192,6 +192,9 @@ dialog .close:focus-visible{outline:none;box-shadow:0 0 0 2px #86b4ff}
 .work:before{content:'PEDRO GOMES';font-size:clamp(36px,5vw,76px);line-height:1.02;letter-spacing:-.07em;font-weight:800;max-width:7ch}
 .work:after{content:'Founder da Orque · Agentes de IA · Motion';font-size:clamp(12px,1.2vw,17px);color:#d9e5ff;margin-top:18px;max-width:24ch}
 .movie p{font-size:14px;margin:12px 0}
+.movie .movie-copy{font-size:14px;line-height:1.55;color:#c4c8d2;margin:16px 14px 18px;max-width:42ch;text-wrap:pretty}
+.movie-copy span{display:block;color:#8facff;font-size:12px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;margin-bottom:7px}
+@media(min-width:800px){.movie .movie-copy{grid-column:2;grid-row:2;font-size:15px;line-height:1.65;margin:0 0 25px;max-width:32ch}.movie-copy span{margin-bottom:10px}}
 .movie .btn{min-height:44px;margin-bottom:2px}
 @media(min-width:861px) and (max-width:1100px){
 .cover>div{padding-inline:5%}
